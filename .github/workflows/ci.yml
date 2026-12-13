@@ -3,6 +3,8 @@ on:
   push:
     branches:
       - master
+permissions: {}
+
 jobs:
   build-deploy:
     runs-on: ubuntu-latest
@@ -41,7 +43,11 @@ jobs:
             https://jaywcjlove.github.io/awesome-mac/feed-zh.xml
             https://jaywcjlove.github.io/awesome-mac/feed-ko.xml
             https://jaywcjlove.github.io/awesome-mac/feed-ja.xml"
+          branch="automation/review-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          git switch -c "$branch"
+          git config push.autoSetupRemote true
           git push
+          echo "[Review the update]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/$branch?expand=1)" >> "$GITHUB_STEP_SUMMARY"
 
       - run: cp -rp feed/*.xml dist
 
